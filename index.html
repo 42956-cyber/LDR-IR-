@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Auto-Camera Dashboard</title>
+    <!-- นำเข้า ฟอนต์ และ ไอคอน เพื่อความสวยงาม -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;500;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --accent-color: #00ffcc;
+            --warning-color: #ff3366;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --border-color: #30363d;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', 'Chakra Petch', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Layout */
+        header {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .system-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(0, 255, 204, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--accent-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Main Content Container */
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Responsive Breakpoint for Desktop */
+        @media (min-width: 992px) {
+            .container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+
+        /* Camera Feed Box / Placeholder */
+        .main-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .camera-wrapper {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 16 / 9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .camera-placeholder {
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .camera-placeholder i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        /* HUD Overlay Effects */
+        .hud-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            border: 2px solid transparent;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .hud-top {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Chakra Petch', sans-serif;
+            font-size: 0.9rem;
+            background: rgba(0,0,0,0.4);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            backdrop-filter: blur(4px);
+        }
+
+        .hud-countdown {
+            color: var(--warning-color);
+            font-weight: bold;
+        }
+
+        /* Focus Corners Line */
+        .camera-wrapper::before, .camera-wrapper::after {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--accent-color);
+            pointer-events: none;
+        }
+        .camera-wrapper::before { top: 15%; left: 15%; border-right: 0; border-bottom: 0; }
+        .camera-wrapper::after { bottom: 15%; right: 15%; border-left: 0; border-top: 0; }
+
+        /* Control Panel */
+        .control-panel {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: fit-content;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-group {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: var(--bg-color);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background-color: #00cca3;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+        }
+
+        .btn-danger {
+            background-color: rgba(255, 51, 102, 0.1);
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .btn-danger:hover {
+            background-color: var(--warning-color);
+            color: white;
+        }
+
+        /* Gallery Grid (Responsive) */
+        .gallery-section {
+            margin-top: 1rem;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .gallery-item {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            aspect-ratio: 1;
+            cursor: pointer;
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+
+        .gallery-item:hover img {
+            transform: scale(1.05);
+        }
+
+        .gallery-item-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(transparent, rgba(0,0,0,0.8));
+            padding: 0.5rem;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 204, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(0, 255, 204, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(0, 255, 204, 0); }
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 1.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ส่วนหัวเว็บบอร์ด -->
+    <header>
+        <div class="logo">
+            <i class="fa-solid fa-camera-retro"></i> AutoCam HUD
+        </div>
+        <div class="system-status">
+            <div class="status-dot"></div>
+            <span>CAMERA : ONLINE</span>
+        </div>
+    </header>
+
+    <!-- พื้นที่ทำงานหลัก (Responsive Grid) -->
+    <main class="container">
+        
+        <!-- ฝั่งซ้าย: หน้าจอกล้องและข้อมูล -->
+        <section class="main-panel">
+            <div class="camera-wrapper">
+                <!-- ในระบบจริงตรงนี้จะถูกแทนที่ด้วย สตรีมภาพวิดีโอ เช่น <img src="/video_feed"> -->
+                <div class="camera-placeholder">
+                    <i class="fa-solid fa-video"></i>
+                    <p>Live Video Feed Placeholder</p>
+                </div>
+
+                <!-- HUD จำลองแบบเดียวกับใน OpenCV -->
+                <div class="hud-overlay">
+                    <div class="hud-top">
+                        <span style="color: #00ffcc;"><i class="fa-solid fa-circle-dot"></i> AUTO CAPTURE: ACTIVE</span>
+                        <span class="hud-countdown"><i class="fa-solid fa-hourglass-half"></i> NEXT SHOT: 3s</span>
+                    </div>
+                    <div style="font-size: 0.8rem; color: rgba(255,255,255,0.6); text-align: left;">
+                        <i class="fa-regular fa-images"></i> Saved: 14 images
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ฝั่งขวา: ปุ่มควบคุมและคลังรูปภาพล่าสุด -->
+        <section class="control-panel">
+            <div>
+                <h2 class="panel-title"><i class="fa-solid fa-sliders"></i> แผงควบคุม</h2>
+                <div class="btn-group" style="margin-top: 1rem;">
+                    <button class="btn btn-primary"><i class="fa-solid fa-play"></i> เริ่มบันทึกภาพอัตโนมัติ</button>
+                    <button class="btn btn-danger"><i class="fa-solid fa-stop"></i> หยุดการทำงาน (Q)</button>
+                    <button class="btn"><i class="fa-solid fa-gear"></i> ตั้งค่าระบบ (3s)</button>
+                </div>
+            </div>
+
+            <div class="gallery-section">
+                <h2 class="panel-title"><i class="fa-regular fa-images"></i> ภาพล่าสุด (สแนปช็อต)</h2>
+                
+                <!-- ตารางรูปภาพแบบยืดหยุ่นอัตโนมัติ -->
+                <div class="gallery-grid">
+                    <div class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=300" alt="Sample">
+                        <div class="gallery-item-info">15s ago</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=300" alt="Sample">
+                        <div class="gallery-item-info">18s ago</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=300" alt="Sample">
+                        <div class="gallery-item-info">21s ago</div>
+                    </div>
+                    <div class="gallery-item">
+                        <img src="https://images.unsplash.com/photo-1517059224940-d4af9eec41b7?w=300" alt="Sample">
+                        <div class="gallery-item-info">24s ago</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        &copy; 2026 Smart Auto-Camera Studio. All rights reserved.
+    </footer>
+
+</body>
+</html>
